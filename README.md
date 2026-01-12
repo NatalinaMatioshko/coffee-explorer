@@ -2,131 +2,147 @@
 
 > _Every bean tells a story_
 
-Сучасний веб-додаток для любителів кави, створений з React, TypeScript та Tailwind CSS. Досліджуйте світ кави, зберігайте улюблені сорти та знаходьте ідеальну каву для себе.
+A modern web application for coffee lovers, built with React, TypeScript, and Tailwind CSS. Explore the world of coffee, save your favorite varieties, and find the perfect coffee for yourself.
 
 [![Deploy](https://github.com/NatalinaMatioshko/coffee-explorer/actions/workflows/deploy.yml/badge.svg)](https://github.com/NatalinaMatioshko/coffee-explorer/actions/workflows/deploy.yml)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18.3-61dafb)](https://reactjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8)](https://tailwindcss.com/)
 
-## 🌟 Особливості
+## Features
 
-- 🎨 **Сучасний дизайн** - Елегантний інтерфейс у кавових тонах
-- 📱 **Повна адаптивність** - Ідеально працює на всіх пристроях
-- ❤️ **Система обраного** - Зберігайте улюблені сорти кави (Zustand)
-- 🔐 **Автентифікація** - Вхід та реєстрація користувачів
-- 🎯 **React Router** - Швидка навігація без перезавантажень
-- ⚡ **Оптимізована продуктивність** - Vite для швидкої збірки
-- 🎭 **Плавні анімації** - Framer Motion для елегантних переходів
-- 📦 **Керування станом** - Zustand для ефективного state management
+- **Modern Design** - Elegant interface in coffee tones
+- **Fully Responsive** - Works perfectly on all devices
+- **Favorites System** - Save your favorite coffee varieties (Zustand)
+- **Authentication** - User login and registration
+- **React Router** - Fast navigation without reloads
+- **Optimized Performance** - Vite for fast build
+- **Smooth Animations** - Framer Motion for elegant transitions
+- **State Management** - Zustand for effective state management
 
-## 🛠️ Технології
+## 🛠️ Tech Stack
 
-| Категорія            | Технологія                   |
+| Category             | Technology                   |
 | -------------------- | ---------------------------- |
 | **Frontend**         | React 18.3, TypeScript 5.6   |
-| **Стилізація**       | Tailwind CSS 3.4, Custom CSS |
-| **Роутинг**          | React Router DOM 7.1         |
+| **Styling**          | Tailwind CSS 3.4, Custom CSS |
+| **Routing**          | React Router DOM 7.1         |
 | **State Management** | Zustand 5.0                  |
-| **Анімації**         | Framer Motion 11.15          |
-| **Іконки**           | React Icons 5.4              |
+| **Animations**       | Framer Motion 11.15          |
+| **Icons**            | React Icons 5.4              |
 | **Build Tool**       | Vite 6.0                     |
 | **Deployment**       | GitHub Pages                 |
 
-## 📦 Встановлення
+## 📦 Installation
 
-### Вимоги
+### Requirements
 
 - Node.js >= 18.0.0
-- npm або yarn
+- npm or yarn
 
-### Локальне середовище
+### Local Environment
 
-Клонувати репозиторій
+Clone the repository
+```bash
 git clone https://github.com/NatalinaMatioshko/coffee-explorer.git
+```
 
-Перейти в директорію
+Go to directory
+```bash
 cd coffee-explorer
+```
 
-Встановити залежності
+Install dependencies
+```bash
 npm install
+```
 
-Запустити dev сервер
+Start dev server
+```bash
 npm run dev
+```
 
-Відкрийте [http://localhost:5173](http://localhost:5173) в браузері.
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
-## 🚀 Команди
+## 🚀 Commands
 
-Розробка
-npm run dev # Запуск dev сервера
+Development
+```bash
+npm run dev # Start dev server
+```
 
-Збірка
+Build
+```bash
 npm run build # Production build
 npm run preview # Preview production build
+```
 
-Деплой
-npm run deploy # Деплой на GitHub Pages
+Deploy
+```bash
+npm run deploy # Deploy to GitHub Pages
+```
 
 Lint
-npm run lint # ESLint перевірка
+```bash
+npm run lint # ESLint check
+```
 
-## 🎨 Дизайн
+## 🎨 Design
 
-### Кольорова палітра
+### Color Palette
 
-- **Основний темний**: `#4f2d20`
-- **Світлий фон**: `#f9f3e9`
-- **Акцент**: `#ecc29c`
-- **Темний коричневий**: `#5f2109`
+- **Primary Dark**: `#4f2d20`
+- **Light Background**: `#f9f3e9`
+- **Accent**: `#ecc29c`
+- **Dark Brown**: `#5f2109`
 
-### Типографія
+### Typography
 
-- **Основний шрифт**: System fonts
-- **Розміри**: Адаптивні (sm, base, lg, xl)
+- **Primary Font**: System fonts
+- **Sizes**: Responsive (sm, base, lg, xl)
 
-## 📱 Сторінки
+## 📱 Pages
 
-- **Головна** (`/`) - Hero секція з анімаціями
-- **Меню** (`/menu`) - Каталог напоїв
-- **Зерна** (`/beans`) - Каталог кавових зерен
-- **Курси** (`/courses`) - Навчальні програми
-- **Контакти** (`/contacts`) - Контактна інформація
-- **Обране** (`/favorites`) - Збережені позиції
+- **Home** (`/`) - Hero section with animations
+- **Menu** (`/menu`) - Drinks catalog
+- **Beans** (`/beans`) - Coffee beans catalog
+- **Courses** (`/courses`) - Educational programs
+- **Contacts** (`/contacts`) - Contact information
+- **Favorites** (`/favorites`) - Saved items
 
-## 🔄 Останні оновлення
+## 🔄 Latest Updates
 
-- ✅ Виправлено стилі мобільного меню ([952c3ee](https://github.com/NatalinaMatioshko/coffee-explorer/commit/952c3eedb595f966d8b4424cc8f413108fccd887))
-- ✅ Покращено поведінку header ([2874237](https://github.com/NatalinaMatioshko/coffee-explorer/commit/2874237a8106d10b239b47e80a5c0efa9aaac852))
-- ✅ Додано функціонал обраного з Zustand ([43cf8e5](https://github.com/NatalinaMatioshko/coffee-explorer/commit/43cf8e57242c84e807b938e63097501c40b6502c))
-- ✅ Заміна Link на NavLink з анімаціями ([7752950](https://github.com/NatalinaMatioshko/coffee-explorer/commit/7752950bb6adf8ffb5fd0db5a2507999d04bdd68))
+- ✅ Fixed mobile menu styles ([952c3ee](https://github.com/NatalinaMatioshko/coffee-explorer/commit/952c3eedb595f966d8b4424cc8f413108fccd887))
+- ✅ Improved header behavior ([2874237](https://github.com/NatalinaMatioshko/coffee-explorer/commit/2874237a8106d10b239b47e80a5c0efa9aaac852))
+- ✅ Added favorites functionality with Zustand ([43cf8e5](https://github.com/NatalinaMatioshko/coffee-explorer/commit/43cf8e57242c84e807b938e63097501c40b6502c))
+- ✅ Replaced Link with NavLink with animations ([7752950](https://github.com/NatalinaMatioshko/coffee-explorer/commit/7752950bb6adf8ffb5fd0db5a2507999d04bdd68))
 
-## 🤝 Внесок
+## 🤝 Contribution
 
-Вітаються будь-які пропозиції та покращення!
+Suggestions and improvements are welcome!
 
-1. Fork проєкт
-2. Створіть feature гілку (`git checkout -b feature/AmazingFeature`)
-3. Commit зміни (`git commit -m 'Add some AmazingFeature'`)
-4. Push в гілку (`git push origin feature/AmazingFeature`)
-5. Відкрийте Pull Request
+1. Fork the project
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
-## 📝 Ліцензія
+## 📝 License
 
-Цей проєкт є відкритим для використання.
+This project is open for use.
 
-## 👤 Автор
+## 👤 Author
 
 **Natalia Matioshko**
 
 - GitHub: [@NatalinaMatioshko](https://github.com/NatalinaMatioshko)
 - Email: ma.nataliem@proton.me
 
-## Доповнення
+## Acknowledgments
 
-- Іконки від [React Icons](https://react-icons.github.io/react-icons/)
-- Анімації від [Framer Motion](https://www.framer.com/motion/)
-- UI компоненти побудовані з [Tailwind CSS](https://tailwindcss.com/)
+- Icons by [React Icons](https://react-icons.github.io/react-icons/)
+- Animations by [Framer Motion](https://www.framer.com/motion/)
+- UI components built with [Tailwind CSS](https://tailwindcss.com/)
 
 ---
 
