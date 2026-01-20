@@ -80,9 +80,7 @@ export default function ProductPage({ type }: Props) {
   const [loading, setLoading] = useState(true);
 
   const url = useMemo(() => {
-    return type === "drink"
-      ? "/coffee-explorer/recipes.json"
-      : "/coffee-explorer/beans.json";
+    return type === "drink" ? "/recipes.json" : "/beans.json";
   }, [type]);
 
   useEffect(() => {
@@ -114,7 +112,7 @@ export default function ProductPage({ type }: Props) {
     if (!data) return [];
     if ("quantity" in data) {
       return [150, 200, data.quantity, 300, 400].filter(
-        (v, i, arr) => Number.isFinite(v) && arr.indexOf(v) === i
+        (v, i, arr) => Number.isFinite(v) && arr.indexOf(v) === i,
       );
     }
     return [150, 200, 250, 300];
