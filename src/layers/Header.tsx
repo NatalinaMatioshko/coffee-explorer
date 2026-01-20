@@ -26,7 +26,7 @@ const Header = () => {
     "/contacts",
     "/product",
     "/favorites",
-    "*",
+    "/*",
   ];
   const isDark = darkHeaderRoutes.some((r) => location.pathname.startsWith(r));
 
