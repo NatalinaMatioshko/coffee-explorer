@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import CoffeeCard from "../components/CoffeeCard";
+import { publicUrl } from "../utils/publicUrl";
 
 type Bean = {
   id: number;
@@ -31,9 +32,16 @@ export default function BeansPage() {
   const query = (params.get("q") ?? "").toLowerCase().trim();
 
   useEffect(() => {
-    fetch("/beans.json")
+    fetch(publicUrl("beans.json"))
       .then((res) => res.json())
-      .then((data: Bean[]) => setBeans(data))
+      .then((data: Bean[]) =>
+        setBeans(
+          data.map((b) => ({
+            ...b,
+            image: b.image ? publicUrl(b.image) : undefined,
+          })),
+        ),
+      )
       .finally(() => setLoading(false));
   }, []);
 

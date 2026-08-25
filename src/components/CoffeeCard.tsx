@@ -32,7 +32,7 @@ const CoffeeCard: React.FC<CoffeeCardProps> = ({ item, type }) => {
 
   const id = item.id;
   const title = "title" in item ? item.title : item.name;
-  const favorite = isFavorite(id);
+  const favorite = isFavorite(id, type);
 
   const imageSrc = item.image ?? "";
 

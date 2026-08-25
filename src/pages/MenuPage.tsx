@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import CoffeeCard from "../components/CoffeeCard";
+import { publicUrl } from "../utils/publicUrl";
 
 type DrinkCategory = "hot" | "iced";
 
@@ -34,7 +36,8 @@ export default function MenuPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [category, setCategory] = useState<"all" | DrinkCategory>("all");
-  const [query, setQuery] = useState("");
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
 
   useEffect(() => {
     let alive = true;
@@ -45,7 +48,7 @@ export default function MenuPage() {
         setError(null);
 
 
-        const res = await fetch(`${import.meta.env.BASE_URL}recipes.json`);
+        const res = await fetch(publicUrl("recipes.json"));
         if (!res.ok) throw new Error(`Failed to load recipes (${res.status})`);
 
         const data: RecipeFromDb[] = await res.json();
@@ -55,7 +58,7 @@ export default function MenuPage() {
           title: r.title,
           desc: r.description?.trim() || "No description yet.",
           ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
-          image: r.image ? `${import.meta.env.BASE_URL}${r.image}` : undefined,
+          image: r.image ? publicUrl(r.image) : undefined,
           category: getCategory(r),
         }));
 
@@ -142,7 +145,10 @@ export default function MenuPage() {
 
             <input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                const next = e.target.value;
+                setParams(next ? { q: next } : {}, { replace: true });
+              }}
               placeholder="Search by name or ingredient..."
               className="h-10 w-full rounded-full border border-amber-200 bg-white px-4 text-sm outline-none focus:border-[#4f2d20] sm:w-72"
             />

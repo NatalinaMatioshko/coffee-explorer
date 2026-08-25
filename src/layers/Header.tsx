@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FaUserAlt } from "react-icons/fa";
 import { CiShoppingBasket } from "react-icons/ci";
 import Logo from "../components/Logo";
@@ -8,16 +8,19 @@ import MobileMenu from "../components/MobileMenu";
 import SearchBar from "../components/SearchBar";
 import AuthModal from "../components/AuthModal";
 import { useAuthStore } from "../store/useAuthStore";
+import { selectCartCount, useCartStore } from "../store/useCartStore";
 import { useScrollHeader } from "../hooks/useScrollHeader";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const { isAuth, user, logout } = useAuthStore();
+  const cartItems = useCartStore((s) => s.items);
+  const cartCount = selectCartCount(cartItems);
   const location = useLocation();
 
   const isVisible = useScrollHeader(
-    location.pathname === "/" ? ".section-1" : ""
+    location.pathname === "/" ? ".section-1" : "",
   );
 
   const darkHeaderRoutes = [
@@ -26,6 +29,7 @@ const Header = () => {
     "/contacts",
     "/product",
     "/favorites",
+    "/cart",
     "/*",
   ];
   const isDark = darkHeaderRoutes.some((r) => location.pathname.startsWith(r));
@@ -40,7 +44,6 @@ const Header = () => {
   `}
       >
         <div className="w-full max-w-360 mx-auto flex justify-between items-center gap-6 lg:gap-12">
-          {/* ? */}
           <div className="flex items-center gap-4">
             <button
               onClick={() => setIsMenuOpen(true)}
@@ -91,12 +94,22 @@ const Header = () => {
               <FaUserAlt className="w-3 h-3" />
             </button>
 
-            <button className="flex items-center justify-center w-8 h-8 border border-white rounded-full hover:bg-white hover:text-[#4f2d20] transition-all duration-300 group">
-              <CiShoppingBasket
-                className="w-4 h-4 stroke-1 group-hover:stroke-[1.5] transition-all duration-300"
-                aria-label="Shopping cart"
-              />
-            </button>
+            <Link
+              to="/cart"
+              className="relative flex items-center justify-center w-8 h-8 border border-white rounded-full hover:bg-white hover:text-[#4f2d20] transition-all duration-300 group"
+              aria-label={
+                cartCount > 0
+                  ? `Shopping cart, ${cartCount} items`
+                  : "Shopping cart"
+              }
+            >
+              <CiShoppingBasket className="w-4 h-4 stroke-1 group-hover:stroke-[1.5] transition-all duration-300" />
+              {cartCount > 0 ? (
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#b35b3e] px-1 text-[10px] font-semibold leading-none text-white">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              ) : null}
+            </Link>
           </div>
         </div>
 

@@ -13,6 +13,7 @@ import ProductPage from "./pages/ProductPage";
 import GalleryPage from "./pages/GalleryPage";
 import ScrollManager from "./components/ScrollManager";
 import FavoritesPage from "./pages/FavoritesPage";
+import CartPage from "./pages/CartPage";
 import NotFound from "./pages/NotFound";
 import ScrollToTop from "./components/ScrollToTop";
 
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/courses" element={<CoursesPage />} />
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/favorites" element={<FavoritesPage />} />
+          <Route path="/cart" element={<CartPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

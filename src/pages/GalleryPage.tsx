@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { publicUrl } from "../utils/publicUrl";
 
 type Recipe = {
   id: number;
@@ -15,7 +16,7 @@ export default function GalleryPage() {
     let alive = true;
     async function load() {
       try {
-        const res = await fetch(`${import.meta.env.BASE_URL}recipes.json`);
+        const res = await fetch(publicUrl("recipes.json"));
         if (!res.ok) throw new Error("Failed to load");
         const data = await res.json();
         if (alive) setRecipes(data);
@@ -45,7 +46,7 @@ export default function GalleryPage() {
               <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white">
                 {avatarImage ? (
                   <img
-                    src={`${import.meta.env.BASE_URL}${avatarImage}`}
+                    src={publicUrl(avatarImage)}
                     alt="coffeeexplorer avatar"
                     className="h-full w-full object-cover"
                   />
@@ -104,7 +105,7 @@ export default function GalleryPage() {
               <div className="h-20 w-20 rounded-full border-2 border-amber-300 bg-amber-50 p-1">
                 {r.image ? (
                   <img
-                    src={`${import.meta.env.BASE_URL}${r.image}`}
+                    src={publicUrl(r.image)}
                     alt={r.title}
                     className="h-full w-full rounded-full object-cover"
                   />
@@ -143,7 +144,7 @@ export default function GalleryPage() {
               >
                 {r.image ? (
                   <img
-                    src={`${import.meta.env.BASE_URL}${r.image}`}
+                    src={publicUrl(r.image)}
                     alt={r.title}
                     className="h-full w-full object-cover transition group-hover:opacity-90"
                   />

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useFavoritesStore } from "../store/useFavoritesStore";
+import { useCartStore } from "../store/useCartStore";
 import ProductReviews from "../sections/ProductReviews";
 import YouMayAlsoLike from "../sections/YouMayAlsoLike";
+import { publicUrl } from "../utils/publicUrl";
 
 type Drink = {
   id: number;
@@ -75,12 +77,16 @@ function Accordion({
 export default function ProductPage({ type }: Props) {
   const { id } = useParams();
   const { toggleFavorite, isFavorite } = useFavoritesStore();
+  const addItem = useCartStore((s) => s.addItem);
+  const [added, setAdded] = useState(false);
 
   const [data, setData] = useState<Drink | Bean | null>(null);
   const [loading, setLoading] = useState(true);
 
   const url = useMemo(() => {
-    return type === "drink" ? "/recipes.json" : "/beans.json";
+    return type === "drink"
+      ? publicUrl("recipes.json")
+      : publicUrl("beans.json");
   }, [type]);
 
   useEffect(() => {
@@ -127,10 +133,24 @@ export default function ProductPage({ type }: Props) {
 
   const imageSrc = useMemo(() => {
     if (!data?.image) return "";
-    return `${import.meta.env.BASE_URL}${data.image}`;
+    return publicUrl(data.image);
   }, [data]);
 
-  const favorite = data ? isFavorite(data.id) : false;
+  const favorite = data ? isFavorite(data.id, type) : false;
+
+  const handleAddToCart = () => {
+    if (!data) return;
+    addItem({
+      id: data.id,
+      title,
+      type,
+      price: priceUsd,
+      size,
+      image: imageSrc || undefined,
+    });
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 1800);
+  };
 
   if (loading) return <p className="p-10 text-[#4f2d20]">Loading…</p>;
   if (!data) return <p className="p-10 text-red-600">Product not found</p>;
@@ -220,11 +240,9 @@ export default function ProductPage({ type }: Props) {
               <button
                 type="button"
                 className="h-12 rounded-xl bg-[#4f2d20] px-8 text-sm text-[#fefbf3] transition hover:opacity-90"
-                onClick={() => {
-                  alert("Add to cart - implement cart store");
-                }}
+                onClick={handleAddToCart}
               >
-                Add to cart
+                {added ? "Added ✓" : "Add to cart"}
               </button>
 
               <button

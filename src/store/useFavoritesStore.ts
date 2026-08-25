@@ -10,9 +10,14 @@ type FavoriteItem = {
 type FavoritesState = {
   items: FavoriteItem[];
   toggleFavorite: (item: FavoriteItem) => void;
-  isFavorite: (id: number) => boolean;
+  isFavorite: (id: number, type: FavoriteItem["type"]) => boolean;
   clearFavorites: () => void;
 };
+
+const sameFavorite = (
+  a: Pick<FavoriteItem, "id" | "type">,
+  b: Pick<FavoriteItem, "id" | "type">,
+) => a.id === b.id && a.type === b.type;
 
 export const useFavoritesStore = create<FavoritesState>()(
   persist(
@@ -21,16 +26,16 @@ export const useFavoritesStore = create<FavoritesState>()(
 
       toggleFavorite(item) {
         const { items } = get();
-        const exists = items.some((i) => i.id === item.id);
+        const exists = items.some((i) => sameFavorite(i, item));
         set({
           items: exists
-            ? items.filter((i) => i.id !== item.id)
+            ? items.filter((i) => !sameFavorite(i, item))
             : [...items, item],
         });
       },
 
-      isFavorite(id) {
-        return get().items.some((i) => i.id === id);
+      isFavorite(id, type) {
+        return get().items.some((i) => sameFavorite(i, { id, type }));
       },
 
       clearFavorites() {
@@ -39,6 +44,6 @@ export const useFavoritesStore = create<FavoritesState>()(
     }),
     {
       name: "favorites-store",
-    }
-  )
+    },
+  ),
 );

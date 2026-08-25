@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Logo from "./Logo";
 import Menu from "./Menu";
 import { IoSearch } from "react-icons/io5";
@@ -10,7 +11,18 @@ interface MobileMenuProps {
 }
 
 const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
+  const navigate = useNavigate();
+  const [query, setQuery] = useState("");
+
   if (!isOpen) return null;
+
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    navigate(q ? `/beans?q=${encodeURIComponent(q)}` : "/beans");
+    setQuery("");
+    onClose();
+  };
 
   return (
     <div className="fixed inset-0 z-50 md:hidden">
@@ -45,15 +57,24 @@ const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
         </div>
 
         <div className="bg-[#f9f3e9] p-4 border-b border-[#f9f3e9]">
-          <div className="relative flex items-center border border-[#5f2109] rounded-full px-4 py-2 bg-transparent">
-            <IoSearch className="w-4 h-4 opacity-50 text-[#4f2d20]" />
+          <form
+            onSubmit={submitSearch}
+            className="relative flex items-center border border-[#5f2109] rounded-full px-4 py-2 bg-transparent"
+            role="search"
+          >
+            <IoSearch className="w-4 h-4 opacity-50 text-[#4f2d20] shrink-0" />
             <input
-              type="text"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
               placeholder="Search..."
+              aria-label="Search coffee beans"
               className="bg-transparent border-none outline-none text-sm ml-3 text-[#4f2d20] placeholder-[#4f2d20] w-full"
             />
-            <GiCoffeeBeans className="w-10 text-[#4f2d20]" />
-          </div>
+            <button type="submit" aria-label="Submit search" className="shrink-0">
+              <GiCoffeeBeans className="w-10 text-[#4f2d20]" />
+            </button>
+          </form>
         </div>
 
         <Menu isMobile onItemClick={onClose} />

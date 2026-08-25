@@ -3,18 +3,17 @@ import CoffeeCard from "../components/CoffeeCard";
 import { useFavoritesStore } from "../store/useFavoritesStore";
 import type { Bean, BeanFromDb } from "./BeansPage";
 import type { Drink, RecipeFromDb } from "./MenuPage";
-
+import { publicUrl } from "../utils/publicUrl";
 
 import recipesJson from "../../public/recipes.json";
 import beansJson from "../../public/beans.json";
-
 
 const allDrinks: Drink[] = (recipesJson as RecipeFromDb[]).map((r) => ({
   id: r.id,
   title: r.title,
   desc: (r.description ?? "").trim() || "No description yet.",
   ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
-  image: r.image ? `${import.meta.env.BASE_URL}${r.image}` : undefined,
+  image: r.image ? publicUrl(r.image) : undefined,
   category:
     `${r.title} ${r.method}`.toLowerCase().includes("iced") ||
     `${r.title} ${r.method}`.toLowerCase().includes("cold")
@@ -29,7 +28,7 @@ const allBeans: Bean[] = (beansJson as BeanFromDb[]).map((b) => ({
   roast_level: b.roast_level,
   process_method: b.process_method,
   quantity: b.quantity,
-  image: b.image ? `${import.meta.env.BASE_URL}${b.image}` : undefined,
+  image: b.image ? publicUrl(b.image) : undefined,
 }));
 
 type FavoriteItem =
