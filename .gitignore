@@ -26,6 +26,8 @@ dist-ssr
 *.sw?
 
 .env
+server/.env
+server/dist
 
 
 

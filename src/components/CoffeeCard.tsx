@@ -48,7 +48,9 @@ const CoffeeCard: React.FC<CoffeeCardProps> = ({ item, type }) => {
     <article className="relative rounded-2xl border border-amber-100 bg-white p-6 shadow-sm transition hover:shadow-md flex flex-col h-full">
       <button
         type="button"
-        onClick={() => toggleFavorite({ id, title, type })}
+        onClick={() => {
+          void toggleFavorite({ id, title, type });
+        }}
         className="absolute right-4 top-4 text-xl z-10"
         aria-label="Toggle favorite"
       >

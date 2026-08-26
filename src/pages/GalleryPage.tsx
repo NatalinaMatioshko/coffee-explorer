@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getRecipes } from "../api/recipesApi";
 import { publicUrl } from "../utils/publicUrl";
 
 type Recipe = {
@@ -16,10 +17,16 @@ export default function GalleryPage() {
     let alive = true;
     async function load() {
       try {
-        const res = await fetch(publicUrl("recipes.json"));
-        if (!res.ok) throw new Error("Failed to load");
-        const data = await res.json();
-        if (alive) setRecipes(data);
+        const data = await getRecipes();
+        if (alive) {
+          setRecipes(
+            data.map((r) => ({
+              id: r.id,
+              title: r.title,
+              image: r.image,
+            })),
+          );
+        }
       } catch (e) {
         console.error(e);
       } finally {
@@ -36,7 +43,7 @@ export default function GalleryPage() {
   const avatarImage = recipes.find((r) => r.image)?.image;
 
   return (
-    <div className="min-h-screen bg-fefbf3 pt-30">
+    <div className="min-h-screen bg-[#fefbf3] pt-30">
       <div className="mx-auto max-w-5xl px-4 pb-20 pt-10">
 
         <header className="mb-10 flex flex-col gap-8 md:flex-row md:items-center">
@@ -60,14 +67,14 @@ export default function GalleryPage() {
       
           <div className="flex-1 text-center md:text-left">
             <div className="mb-6 flex flex-col items-center gap-4 md:flex-row">
-              <h1 className="text-2xl font-light text-4f2d20">
+              <h1 className="text-2xl font-light text-[#4f2d20]">
                 coffeeexplorer
               </h1>
               <div className="flex gap-2">
-                <button className="rounded-lg bg-4f2d20 px-6 py-1.5 text-sm font-semibold text-fefbf3 transition hover:opacity-90">
+                <button className="rounded-lg bg-[#4f2d20] px-6 py-1.5 text-sm font-semibold text-[#fefbf3] transition hover:opacity-90">
                   Follow
                 </button>
-                <button className="rounded-lg border border-amber-200 bg-white px-6 py-1.5 text-sm font-semibold text-4f2d20 transition hover:bg-amber-50">
+                <button className="rounded-lg border border-amber-200 bg-white px-6 py-1.5 text-sm font-semibold text-[#4f2d20] transition hover:bg-amber-50">
                   Message
                 </button>
               </div>
@@ -75,17 +82,17 @@ export default function GalleryPage() {
 
             <div className="mb-4 flex justify-center gap-10 text-sm md:justify-start">
               <span>
-                <strong className="text-4f2d20">{recipes.length}</strong> posts
+                <strong className="text-[#4f2d20]">{recipes.length}</strong> posts
               </span>
               <span>
-                <strong className="text-4f2d20">617</strong> followers
+                <strong className="text-[#4f2d20]">617</strong> followers
               </span>
               <span>
-                <strong className="text-4f2d20">25.6k</strong> following
+                <strong className="text-[#4f2d20]">25.6k</strong> following
               </span>
             </div>
 
-            <div className="text-sm text-4f2d20">
+            <div className="text-sm text-[#4f2d20]">
               <p className="font-semibold">COFFEE EXPLORER & CO.</p>
               <p className="mt-1 text-neutral-700">
                 Where beans become experiences ☕
@@ -125,8 +132,8 @@ export default function GalleryPage() {
         <hr className="border-amber-200" />
 
 
-        <div className="my-4 flex justify-center gap-8 text-sm font-semibold text-4f2d20">
-          <button className="border-b-2 border-4f2d20 pb-3">POSTS</button>
+        <div className="my-4 flex justify-center gap-8 text-sm font-semibold text-[#4f2d20]">
+          <button className="border-b-2 border-[#4f2d20] pb-3">POSTS</button>
           <button className="pb-3 text-neutral-400">SAVED</button>
           <button className="pb-3 text-neutral-400">TAGGED</button>
         </div>

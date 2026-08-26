@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import CoffeeCard from "../components/CoffeeCard";
+import { getBeans } from "../api/beansApi";
 import { publicUrl } from "../utils/publicUrl";
 
 type Bean = {
@@ -11,6 +12,7 @@ type Bean = {
   process_method: string;
   quantity: number;
   image?: string;
+  price?: number;
 };
 
 const INITIAL_VISIBLE = 6;
@@ -20,6 +22,7 @@ export type { Bean };
 export default function BeansPage() {
   const [beans, setBeans] = useState<Bean[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const [roast, setRoast] = useState("all");
   const [country, setCountry] = useState("all");
@@ -32,17 +35,29 @@ export default function BeansPage() {
   const query = (params.get("q") ?? "").toLowerCase().trim();
 
   useEffect(() => {
-    fetch(publicUrl("beans.json"))
-      .then((res) => res.json())
-      .then((data: Bean[]) =>
+    let alive = true;
+    (async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const data = await getBeans();
+        if (!alive) return;
         setBeans(
           data.map((b) => ({
             ...b,
             image: b.image ? publicUrl(b.image) : undefined,
           })),
-        ),
-      )
-      .finally(() => setLoading(false));
+        );
+      } catch (e) {
+        if (!alive) return;
+        setError(e instanceof Error ? e.message : "Failed to load beans");
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const roasts = useMemo(
@@ -80,6 +95,10 @@ export default function BeansPage() {
 
   if (loading) {
     return <p className="p-10 text-[#4f2d20]">Loading beans…</p>;
+  }
+
+  if (error) {
+    return <p className="p-10 text-red-700">{error}</p>;
   }
 
   return (

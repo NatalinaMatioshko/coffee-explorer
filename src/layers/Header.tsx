@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { FaUserAlt } from "react-icons/fa";
 import { CiShoppingBasket } from "react-icons/ci";
@@ -9,12 +9,23 @@ import SearchBar from "../components/SearchBar";
 import AuthModal from "../components/AuthModal";
 import { useAuthStore } from "../store/useAuthStore";
 import { selectCartCount, useCartStore } from "../store/useCartStore";
+import { useFavoritesStore } from "../store/useFavoritesStore";
 import { useScrollHeader } from "../hooks/useScrollHeader";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const { isAuth, user, logout } = useAuthStore();
+  const {
+    isAuth,
+    user,
+    logout,
+    isAuthModalOpen,
+    openAuthModal,
+    closeAuthModal,
+    hydrateSession,
+  } = useAuthStore();
+  const syncFavorites = useFavoritesStore((s) => s.syncFavorites);
+  const clearFavorites = useFavoritesStore((s) => s.clearFavorites);
+  const syncCart = useCartStore((s) => s.syncCart);
   const cartItems = useCartStore((s) => s.items);
   const cartCount = selectCartCount(cartItems);
   const location = useLocation();
@@ -22,6 +33,15 @@ const Header = () => {
   const isVisible = useScrollHeader(
     location.pathname === "/" ? ".section-1" : "",
   );
+
+  useEffect(() => {
+    void (async () => {
+      await hydrateSession();
+      if (useAuthStore.getState().isAuth) {
+        await Promise.all([syncFavorites(), syncCart()]);
+      }
+    })();
+  }, [hydrateSession, syncFavorites, syncCart]);
 
   const darkHeaderRoutes = [
     "/menu",
@@ -33,6 +53,12 @@ const Header = () => {
     "/*",
   ];
   const isDark = darkHeaderRoutes.some((r) => location.pathname.startsWith(r));
+
+  const handleLogout = () => {
+    logout();
+    clearFavorites();
+    useCartStore.setState({ items: [] });
+  };
 
   return (
     <>
@@ -77,7 +103,7 @@ const Header = () => {
               <div className="flex items-center gap-3 text-[#f9f3e9]">
                 <span className="text-sm">Hi, {user?.name}</span>
                 <button
-                  onClick={logout}
+                  onClick={handleLogout}
                   className="text-xs underline hover:opacity-80"
                   aria-label="User logout"
                 >
@@ -87,7 +113,7 @@ const Header = () => {
             ) : null}
 
             <button
-              onClick={() => setIsAuthOpen(true)}
+              onClick={() => openAuthModal()}
               className="flex items-center justify-center w-8 h-8 border border-white rounded-full hover:bg-white hover:text-[#4f2d20] transition-all duration-300 group"
               aria-label="User profile and authentication"
             >
@@ -116,7 +142,7 @@ const Header = () => {
         <MobileMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
       </header>
 
-      <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+      <AuthModal isOpen={isAuthModalOpen} onClose={closeAuthModal} />
     </>
   );
 };

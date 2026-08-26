@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useFavoritesStore } from "../store/useFavoritesStore";
 import { useCartStore } from "../store/useCartStore";
+import { getBean } from "../api/beansApi";
+import { getRecipe } from "../api/recipesApi";
 import ProductReviews from "../sections/ProductReviews";
 import YouMayAlsoLike from "../sections/YouMayAlsoLike";
 import { publicUrl } from "../utils/publicUrl";
@@ -14,6 +16,7 @@ type Drink = {
   ingredients: string[];
   instructions: string[];
   image?: string;
+  price?: number;
 };
 
 type Bean = {
@@ -24,6 +27,7 @@ type Bean = {
   process_method: string;
   quantity: number;
   image?: string;
+  price?: number;
 };
 
 type Props = {
@@ -82,25 +86,46 @@ export default function ProductPage({ type }: Props) {
 
   const [data, setData] = useState<Drink | Bean | null>(null);
   const [loading, setLoading] = useState(true);
-
-  const url = useMemo(() => {
-    return type === "drink"
-      ? publicUrl("recipes.json")
-      : publicUrl("beans.json");
-  }, [type]);
+  const [priceUsd, setPriceUsd] = useState(type === "drink" ? 9 : 12);
 
   useEffect(() => {
     if (!id) return;
 
+    let alive = true;
     setLoading(true);
-    fetch(url)
-      .then((res) => res.json())
-      .then((items: Array<Drink | Bean>) => {
-        const found = items.find((i) => String(i.id) === String(id));
-        setData(found ?? null);
-      })
-      .finally(() => setLoading(false));
-  }, [id, url]);
+
+    (async () => {
+      try {
+        if (type === "drink") {
+          const recipe = await getRecipe(id);
+          if (!alive) return;
+          setData({
+            id: recipe.id,
+            title: recipe.title,
+            method: recipe.method,
+            description: recipe.description,
+            ingredients: recipe.ingredients,
+            instructions: recipe.instructions,
+            image: recipe.image,
+          });
+          setPriceUsd(recipe.price ?? 9);
+        } else {
+          const bean = await getBean(id);
+          if (!alive) return;
+          setData(bean);
+          setPriceUsd(bean.price ?? 12);
+        }
+      } catch {
+        if (alive) setData(null);
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [id, type]);
 
   const title = useMemo(() => {
     if (!data) return "";
@@ -109,7 +134,6 @@ export default function ProductPage({ type }: Props) {
 
   const rating = 5;
   const reviewsCount = 5;
-  const priceUsd = type === "drink" ? 9 : 12;
 
   const backTo = type === "drink" ? "/menu" : "/beans";
   const backLabel = type === "drink" ? "Drinks" : "Beans";
@@ -140,16 +164,17 @@ export default function ProductPage({ type }: Props) {
 
   const handleAddToCart = () => {
     if (!data) return;
-    addItem({
+    void addItem({
       id: data.id,
       title,
       type,
       price: priceUsd,
       size,
       image: imageSrc || undefined,
+    }).then(() => {
+      setAdded(true);
+      window.setTimeout(() => setAdded(false), 1800);
     });
-    setAdded(true);
-    window.setTimeout(() => setAdded(false), 1800);
   };
 
   if (loading) return <p className="p-10 text-[#4f2d20]">Loading…</p>;
@@ -248,7 +273,9 @@ export default function ProductPage({ type }: Props) {
               <button
                 type="button"
                 aria-label="Add to favorites"
-                onClick={() => toggleFavorite({ id: data.id, title, type })}
+                onClick={() => {
+                  void toggleFavorite({ id: data.id, title, type });
+                }}
                 className={[
                   "flex h-12 w-12 items-center justify-center rounded-xl border transition",
                   favorite

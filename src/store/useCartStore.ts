@@ -1,5 +1,7 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import * as cartApi from "../api/cartApi";
+import * as ordersApi from "../api/ordersApi";
+import { useAuthStore } from "./useAuthStore";
 
 export type CartItem = {
   id: number;
@@ -15,69 +17,85 @@ type CartItemKey = Pick<CartItem, "id" | "type" | "size">;
 
 type CartState = {
   items: CartItem[];
-  addItem: (item: Omit<CartItem, "quantity"> & { quantity?: number }) => void;
-  removeItem: (key: CartItemKey) => void;
-  setQuantity: (key: CartItemKey, quantity: number) => void;
-  clearCart: () => void;
+  loading: boolean;
+  syncCart: () => Promise<void>;
+  addItem: (
+    item: Omit<CartItem, "quantity"> & { quantity?: number },
+  ) => Promise<void>;
+  removeItem: (key: CartItemKey) => Promise<void>;
+  setQuantity: (key: CartItemKey, quantity: number) => Promise<void>;
+  clearCart: () => Promise<void>;
+  placeOrder: () => Promise<void>;
 };
 
-const sameItem = (a: CartItemKey, b: CartItemKey) =>
-  a.id === b.id && a.type === b.type && a.size === b.size;
+export const useCartStore = create<CartState>((set) => ({
+  items: [],
+  loading: false,
 
-export const useCartStore = create<CartState>()(
-  persist(
-    (set, get) => ({
-      items: [],
+  async syncCart() {
+    if (!useAuthStore.getState().isAuth) {
+      set({ items: [] });
+      return;
+    }
+    set({ loading: true });
+    try {
+      const { items } = await cartApi.getCart();
+      set({ items });
+    } finally {
+      set({ loading: false });
+    }
+  },
 
-      addItem(item) {
-        const quantity = item.quantity ?? 1;
-        const { items } = get();
-        const existing = items.find((i) => sameItem(i, item));
+  async addItem(item) {
+    const { isAuth, openAuthModal } = useAuthStore.getState();
+    if (!isAuth) {
+      openAuthModal("login");
+      return;
+    }
+    const { items } = await cartApi.addCartItem(item);
+    set({ items });
+  },
 
-        if (existing) {
-          set({
-            items: items.map((i) =>
-              sameItem(i, item)
-                ? { ...i, quantity: i.quantity + quantity }
-                : i,
-            ),
-          });
-          return;
-        }
+  async removeItem(key) {
+    const { isAuth, openAuthModal } = useAuthStore.getState();
+    if (!isAuth) {
+      openAuthModal("login");
+      return;
+    }
+    const { items } = await cartApi.removeCartItem(key.type, key.id, key.size);
+    set({ items });
+  },
 
-        set({
-          items: [...items, { ...item, quantity }],
-        });
-      },
+  async setQuantity(key, quantity) {
+    const { isAuth, openAuthModal } = useAuthStore.getState();
+    if (!isAuth) {
+      openAuthModal("login");
+      return;
+    }
+    const { items } = await cartApi.patchCartItem({ ...key, quantity });
+    set({ items });
+  },
 
-      removeItem(key) {
-        set({
-          items: get().items.filter((i) => !sameItem(i, key)),
-        });
-      },
+  async clearCart() {
+    const { isAuth, openAuthModal } = useAuthStore.getState();
+    if (!isAuth) {
+      openAuthModal("login");
+      return;
+    }
+    const { items } = await cartApi.clearCartApi();
+    set({ items });
+  },
 
-      setQuantity(key, quantity) {
-        if (quantity <= 0) {
-          get().removeItem(key);
-          return;
-        }
-
-        set({
-          items: get().items.map((i) =>
-            sameItem(i, key) ? { ...i, quantity } : i,
-          ),
-        });
-      },
-
-      clearCart() {
-        set({ items: [] });
-      },
-    }),
-    {
-      name: "cart-store",
-    },
-  ),
-);
+  async placeOrder() {
+    const { isAuth, openAuthModal } = useAuthStore.getState();
+    if (!isAuth) {
+      openAuthModal("login");
+      return;
+    }
+    await ordersApi.placeOrder();
+    set({ items: [] });
+  },
+}));
 
 export function selectCartCount(items: CartItem[]) {
   return items.reduce((sum, item) => sum + item.quantity, 0);

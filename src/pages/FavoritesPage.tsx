@@ -1,56 +1,100 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import CoffeeCard from "../components/CoffeeCard";
+import { getBeans } from "../api/beansApi";
+import { getRecipes } from "../api/recipesApi";
+import { useAuthStore } from "../store/useAuthStore";
 import { useFavoritesStore } from "../store/useFavoritesStore";
-import type { Bean, BeanFromDb } from "./BeansPage";
-import type { Drink, RecipeFromDb } from "./MenuPage";
+import type { Bean } from "./BeansPage";
+import type { Drink } from "./MenuPage";
 import { publicUrl } from "../utils/publicUrl";
 
-import recipesJson from "../../public/recipes.json";
-import beansJson from "../../public/beans.json";
-
-const allDrinks: Drink[] = (recipesJson as RecipeFromDb[]).map((r) => ({
-  id: r.id,
-  title: r.title,
-  desc: (r.description ?? "").trim() || "No description yet.",
-  ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
-  image: r.image ? publicUrl(r.image) : undefined,
-  category:
-    `${r.title} ${r.method}`.toLowerCase().includes("iced") ||
-    `${r.title} ${r.method}`.toLowerCase().includes("cold")
-      ? "iced"
-      : "hot",
-}));
-
-const allBeans: Bean[] = (beansJson as BeanFromDb[]).map((b) => ({
-  id: b.id,
-  name: b.name,
-  country: b.country,
-  roast_level: b.roast_level,
-  process_method: b.process_method,
-  quantity: b.quantity,
-  image: b.image ? publicUrl(b.image) : undefined,
-}));
-
-type FavoriteItem =
+type FavoriteCard =
   | { type: "drink"; data: Drink }
   | { type: "bean"; data: Bean };
 
 const FavoritesPage: React.FC = () => {
-  const { items: favorites } = useFavoritesStore();
+  const isAuth = useAuthStore((s) => s.isAuth);
+  const openAuthModal = useAuthStore((s) => s.openAuthModal);
+  const { items: favorites, syncFavorites, loading } = useFavoritesStore();
+  const [drinks, setDrinks] = useState<Drink[]>([]);
+  const [beans, setBeans] = useState<Bean[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
 
-  const favoriteDrinks = allDrinks.filter((d) =>
-    favorites.some((f) => f.id === d.id && f.type === "drink")
-  );
+  useEffect(() => {
+    if (isAuth) {
+      void syncFavorites();
+    }
+  }, [isAuth, syncFavorites]);
 
-  const favoriteBeans = allBeans.filter((b) =>
-    favorites.some((f) => f.id === b.id && f.type === "bean")
-  );
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        setCatalogLoading(true);
+        const [recipesData, beansData] = await Promise.all([
+          getRecipes(),
+          getBeans(),
+        ]);
+        if (!alive) return;
+        setDrinks(
+          recipesData.map((r) => ({
+            id: r.id,
+            title: r.title,
+            desc: r.description?.trim() || "No description yet.",
+            ingredients: r.ingredients ?? [],
+            image: r.image ? publicUrl(r.image) : undefined,
+            category:
+              `${r.title} ${r.method}`.toLowerCase().includes("iced") ||
+              `${r.title} ${r.method}`.toLowerCase().includes("cold")
+                ? "iced"
+                : "hot",
+          })),
+        );
+        setBeans(
+          beansData.map((b) => ({
+            ...b,
+            image: b.image ? publicUrl(b.image) : undefined,
+          })),
+        );
+      } finally {
+        if (alive) setCatalogLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
 
-
-  const items: FavoriteItem[] = [
-    ...favoriteDrinks.map((d) => ({ data: d, type: "drink" as const })),
-    ...favoriteBeans.map((b) => ({ data: b, type: "bean" as const })),
+  const items: FavoriteCard[] = [
+    ...drinks
+      .filter((d) => favorites.some((f) => f.id === d.id && f.type === "drink"))
+      .map((d) => ({ data: d, type: "drink" as const })),
+    ...beans
+      .filter((b) => favorites.some((f) => f.id === b.id && f.type === "bean"))
+      .map((b) => ({ data: b, type: "bean" as const })),
   ];
+
+  if (!isAuth) {
+    return (
+      <main className="min-h-screen bg-[#f9f3e9] pt-30 pb-16 px-4">
+        <div className="max-w-360 mx-auto">
+          <h1 className="text-3xl md:text-4xl font-bold text-[#4f2d20] mb-2">
+            Your favorite coffee
+          </h1>
+          <p className="text-sm text-neutral-600 mb-6">
+            Sign in to view and sync your favorites.
+          </p>
+          <button
+            type="button"
+            onClick={() => openAuthModal("login")}
+            className="rounded-xl bg-[#4f2d20] px-6 py-3 text-sm text-[#fefbf3]"
+          >
+            Sign in
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#f9f3e9] pt-30 pb-16 px-4">
@@ -62,7 +106,9 @@ const FavoritesPage: React.FC = () => {
           All drinks and beans you have added to favorites.
         </p>
 
-        {items.length === 0 ? (
+        {loading || catalogLoading ? (
+          <p className="text-neutral-600">Loading…</p>
+        ) : items.length === 0 ? (
           <p className="text-neutral-600">
             You don&apos;t have any favorites yet.
           </p>

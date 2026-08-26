@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import CoffeeCard from "../components/CoffeeCard";
+import { getRecipes, type RecipeDto } from "../api/recipesApi";
 import { publicUrl } from "../utils/publicUrl";
 
 type DrinkCategory = "hot" | "iced";
@@ -14,17 +15,9 @@ type Drink = {
   category: DrinkCategory;
 };
 
-type RecipeFromDb = {
-  id: number;
-  title: string;
-  method: string;
-  description: string;
-  ingredients: string[];
-  image?: string;
-  category: "hot" | "iced";
-};
+type RecipeFromDb = RecipeDto & { category?: "hot" | "iced" };
 
-function getCategory(recipe: RecipeFromDb): DrinkCategory {
+function getCategory(recipe: Pick<RecipeDto, "title" | "method">): DrinkCategory {
   const text = `${recipe.title} ${recipe.method}`.toLowerCase();
   return text.includes("iced") || text.includes("cold") ? "iced" : "hot";
 }
@@ -47,11 +40,7 @@ export default function MenuPage() {
         setLoading(true);
         setError(null);
 
-
-        const res = await fetch(publicUrl("recipes.json"));
-        if (!res.ok) throw new Error(`Failed to load recipes (${res.status})`);
-
-        const data: RecipeFromDb[] = await res.json();
+        const data = await getRecipes();
 
         const mapped: Drink[] = data.map((r) => ({
           id: r.id,
@@ -95,7 +84,6 @@ export default function MenuPage() {
   return (
     <div className="min-h-screen bg-[#fefbf3] pt-20">
       <div className="mx-auto max-w-360 px-4 py-20">
-
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-xs uppercase tracking-widest text-neutral-500">
@@ -154,7 +142,6 @@ export default function MenuPage() {
             />
           </div>
         </div>
-
 
         {error ? <p className="mt-8 text-red-700">{error}</p> : null}
         {loading ? <p className="mt-8 text-[#4f2d20]">Loading…</p> : null}

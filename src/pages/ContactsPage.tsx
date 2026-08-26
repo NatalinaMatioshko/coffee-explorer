@@ -4,6 +4,8 @@ import { FaMapPin } from "react-icons/fa6";
 import { IoMailUnreadOutline } from "react-icons/io5";
 import { FaPhone } from "react-icons/fa";
 import { BsAlarm } from "react-icons/bs";
+import { ApiError } from "../api/client";
+import { sendContactMessage } from "../api/contactsApi";
 
 export default function ContactsPage() {
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string;
@@ -14,13 +16,25 @@ export default function ContactsPage() {
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    // Тут можна додати відправку на сервер
-
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
+    setError(null);
+    setSending(true);
+    try {
+      await sendContactMessage(formData);
+      setSubmitted(true);
+      setFormData({ name: "", email: "", message: "" });
+      window.setTimeout(() => setSubmitted(false), 3000);
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : "Could not send message",
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -51,7 +65,7 @@ export default function ContactsPage() {
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  className="w-full rounded-xl border border-amber-200 bg-white px-4 py-3 text-4f2d20 outline-none transition focus:border-4f2d20"
+                  className="w-full rounded-xl border border-amber-200 bg-white px-4 py-3 text-[#4f2d20] outline-none transition focus:border-[#4f2d20]"
                   placeholder="Your name"
                 />
               </div>
@@ -59,7 +73,7 @@ export default function ContactsPage() {
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-2 block text-sm font-medium text-4f2d20"
+                  className="mb-2 block text-sm font-medium text-[#4f2d20]"
                 >
                   Email
                 </label>
@@ -71,7 +85,7 @@ export default function ContactsPage() {
                   onChange={(e) =>
                     setFormData({ ...formData, email: e.target.value })
                   }
-                  className="w-full rounded-xl border border-amber-200 bg-white px-4 py-3 text-4f2d20 outline-none transition focus:border-4f2d20"
+                  className="w-full rounded-xl border border-amber-200 bg-white px-4 py-3 text-[#4f2d20] outline-none transition focus:border-[#4f2d20]"
                   placeholder="your@email.com"
                 />
               </div>
@@ -79,7 +93,7 @@ export default function ContactsPage() {
               <div>
                 <label
                   htmlFor="message"
-                  className="mb-2 block text-sm font-medium text-4f2d20"
+                  className="mb-2 block text-sm font-medium text-[#4f2d20]"
                 >
                   Message
                 </label>
@@ -91,17 +105,22 @@ export default function ContactsPage() {
                   onChange={(e) =>
                     setFormData({ ...formData, message: e.target.value })
                   }
-                  className="w-full rounded-xl border border-amber-200 bg-white px-4 py-3 text-4f2d20 outline-none transition focus:border-4f2d20"
+                  className="w-full rounded-xl border border-amber-200 bg-white px-4 py-3 text-[#4f2d20] outline-none transition focus:border-[#4f2d20]"
                   placeholder="Tell us what's on your mind..."
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-[#4f2d20] text-[#f9f3e9] border-amber-200  py-3 font-semibold  transition hover:opacity-90"
+                disabled={sending}
+                className="w-full rounded-xl bg-[#4f2d20] text-[#f9f3e9] border-amber-200  py-3 font-semibold  transition hover:opacity-90 disabled:opacity-60"
               >
-                Send Message
+                {sending ? "Sending…" : "Send Message"}
               </button>
+
+              {error ? (
+                <p className="text-center text-sm text-red-700">{error}</p>
+              ) : null}
 
               {submitted && (
                 <p className="text-center text-sm text-green-600">
@@ -131,7 +150,7 @@ export default function ContactsPage() {
                     <IoMailUnreadOutline />
                   </span>
                   <div>
-                    <p className="font-medium text-4f2d20">Email</p>
+                    <p className="font-medium text-[#4f2d20]">Email</p>
                     <a
                       href="mailto:hello@coffeeexplorer.com"
                       className="text-amber-600 hover:underline"
@@ -146,7 +165,7 @@ export default function ContactsPage() {
                     <FaPhone className="text-pink-600" />
                   </span>
                   <div>
-                    <p className="font-medium text-4f2d20">Phone</p>
+                    <p className="font-medium text-[#4f2d20]">Phone</p>
                     <a
                       href="tel:+380123456789"
                       className="text-amber-600 hover:underline"
@@ -161,7 +180,7 @@ export default function ContactsPage() {
                     <BsAlarm />
                   </span>
                   <div>
-                    <p className="font-medium text-4f2d20">Working Hours</p>
+                    <p className="font-medium text-[#4f2d20]">Working Hours</p>
                     <p>Mon-Fri: 8:00 - 18:00</p>
                     <p>Sat-Sun: 9:00 - 16:00</p>
                   </div>

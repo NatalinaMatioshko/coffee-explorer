@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:client": "vite",
+    "dev:server": "npm run dev --prefix server",
+    "seed": "npm run seed --prefix server",
     "build": "tsc -b && vite build",
+    "build:server": "npm run build --prefix server",
     "lint": "eslint .",
     "preview": "vite preview",
     "predeploy": "npm run build",

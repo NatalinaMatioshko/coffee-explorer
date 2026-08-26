@@ -1,7 +1,8 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import * as favoritesApi from "../api/favoritesApi";
+import { useAuthStore } from "./useAuthStore";
 
-type FavoriteItem = {
+export type FavoriteItem = {
   id: number;
   title: string;
   type: "drink" | "bean";
@@ -9,7 +10,9 @@ type FavoriteItem = {
 
 type FavoritesState = {
   items: FavoriteItem[];
-  toggleFavorite: (item: FavoriteItem) => void;
+  loading: boolean;
+  syncFavorites: () => Promise<void>;
+  toggleFavorite: (item: FavoriteItem) => Promise<void>;
   isFavorite: (id: number, type: FavoriteItem["type"]) => boolean;
   clearFavorites: () => void;
 };
@@ -19,31 +22,49 @@ const sameFavorite = (
   b: Pick<FavoriteItem, "id" | "type">,
 ) => a.id === b.id && a.type === b.type;
 
-export const useFavoritesStore = create<FavoritesState>()(
-  persist(
-    (set, get) => ({
-      items: [],
+export const useFavoritesStore = create<FavoritesState>((set, get) => ({
+  items: [],
+  loading: false,
 
-      toggleFavorite(item) {
-        const { items } = get();
-        const exists = items.some((i) => sameFavorite(i, item));
-        set({
-          items: exists
-            ? items.filter((i) => !sameFavorite(i, item))
-            : [...items, item],
-        });
-      },
+  async syncFavorites() {
+    if (!useAuthStore.getState().isAuth) {
+      set({ items: [] });
+      return;
+    }
+    set({ loading: true });
+    try {
+      const items = await favoritesApi.getFavorites();
+      set({ items });
+    } finally {
+      set({ loading: false });
+    }
+  },
 
-      isFavorite(id, type) {
-        return get().items.some((i) => sameFavorite(i, { id, type }));
-      },
+  async toggleFavorite(item) {
+    const { isAuth, openAuthModal } = useAuthStore.getState();
+    if (!isAuth) {
+      openAuthModal("login");
+      return;
+    }
 
-      clearFavorites() {
-        set({ items: [] });
-      },
-    }),
-    {
-      name: "favorites-store",
-    },
-  ),
-);
+    const exists = get().items.some((i) => sameFavorite(i, item));
+    if (exists) {
+      await favoritesApi.removeFavorite(item.type, item.id);
+      set({
+        items: get().items.filter((i) => !sameFavorite(i, item)),
+      });
+      return;
+    }
+
+    const created = await favoritesApi.addFavorite(item);
+    set({ items: [...get().items, created] });
+  },
+
+  isFavorite(id, type) {
+    return get().items.some((i) => sameFavorite(i, { id, type }));
+  },
+
+  clearFavorites() {
+    set({ items: [] });
+  },
+}));

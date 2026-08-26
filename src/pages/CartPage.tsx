@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { ApiError } from "../api/client";
+import { useAuthStore } from "../store/useAuthStore";
 import {
   selectCartCount,
   selectCartTotal,
@@ -7,15 +9,64 @@ import {
 } from "../store/useCartStore";
 
 export default function CartPage() {
-  const { items, setQuantity, removeItem, clearCart } = useCartStore();
+  const isAuth = useAuthStore((s) => s.isAuth);
+  const openAuthModal = useAuthStore((s) => s.openAuthModal);
+  const {
+    items,
+    setQuantity,
+    removeItem,
+    clearCart,
+    placeOrder,
+    syncCart,
+  } = useCartStore();
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const count = selectCartCount(items);
   const total = selectCartTotal(items);
 
-  const placeDemoOrder = () => {
-    clearCart();
-    setOrderPlaced(true);
+  useEffect(() => {
+    if (isAuth) {
+      void syncCart();
+    }
+  }, [isAuth, syncCart]);
+
+  const handlePlaceOrder = async () => {
+    setError(null);
+    setSubmitting(true);
+    try {
+      await placeOrder();
+      setOrderPlaced(true);
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : "Could not place order",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  if (!isAuth) {
+    return (
+      <main className="min-h-screen bg-[#f9f3e9] pt-30 pb-16 px-4">
+        <div className="max-w-360 mx-auto">
+          <h1 className="text-3xl md:text-4xl font-bold text-[#4f2d20] mb-2">
+            Your cart
+          </h1>
+          <p className="text-sm text-neutral-600 mb-6">
+            Sign in to view your cart and place orders.
+          </p>
+          <button
+            type="button"
+            onClick={() => openAuthModal("login")}
+            className="rounded-xl bg-[#4f2d20] px-6 py-3 text-sm text-[#fefbf3]"
+          >
+            Sign in
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#f9f3e9] pt-30 pb-16 px-4">
@@ -25,17 +76,19 @@ export default function CartPage() {
         </h1>
         <p className="text-sm text-neutral-600 mb-8">
           {orderPlaced
-            ? "Thanks — your demo order was placed."
+            ? "Thanks — your order was placed."
             : count === 0
               ? "Drinks and beans you add will appear here."
               : `${count} item${count === 1 ? "" : "s"} in your cart.`}
         </p>
 
+        {error ? <p className="mb-4 text-sm text-red-700">{error}</p> : null}
+
         {items.length === 0 ? (
           <div className="rounded-2xl border border-amber-200 bg-white p-8 text-center">
             <p className="text-neutral-600 mb-6">
               {orderPlaced
-                ? "Cart cleared after the demo checkout."
+                ? "Cart cleared after checkout."
                 : "Your cart is empty."}
             </p>
             <div className="flex flex-wrap justify-center gap-3">
@@ -98,7 +151,7 @@ export default function CartPage() {
                             aria-label="Decrease quantity"
                             className="px-3 py-1.5 text-sm text-[#4f2d20] hover:bg-amber-50"
                             onClick={() =>
-                              setQuantity(
+                              void setQuantity(
                                 {
                                   id: item.id,
                                   type: item.type,
@@ -118,7 +171,7 @@ export default function CartPage() {
                             aria-label="Increase quantity"
                             className="px-3 py-1.5 text-sm text-[#4f2d20] hover:bg-amber-50"
                             onClick={() =>
-                              setQuantity(
+                              void setQuantity(
                                 {
                                   id: item.id,
                                   type: item.type,
@@ -136,7 +189,7 @@ export default function CartPage() {
                           type="button"
                           className="text-xs text-neutral-500 underline hover:text-[#4f2d20]"
                           onClick={() =>
-                            removeItem({
+                            void removeItem({
                               id: item.id,
                               type: item.type,
                               size: item.size,
@@ -168,15 +221,16 @@ export default function CartPage() {
               </div>
 
               <p className="mt-4 text-xs text-neutral-500">
-                Checkout is demo-only — no payment is processed.
+                No payment gateway — orders are saved to your account.
               </p>
 
               <button
                 type="button"
-                className="mt-4 h-11 w-full rounded-xl bg-[#4f2d20] text-sm text-[#fefbf3] transition hover:opacity-90"
-                onClick={placeDemoOrder}
+                disabled={submitting}
+                className="mt-4 h-11 w-full rounded-xl bg-[#4f2d20] text-sm text-[#fefbf3] transition hover:opacity-90 disabled:opacity-60"
+                onClick={() => void handlePlaceOrder()}
               >
-                Place demo order
+                {submitting ? "Placing…" : "Place order"}
               </button>
 
               <button
@@ -184,7 +238,7 @@ export default function CartPage() {
                 className="mt-2 h-11 w-full rounded-xl border border-amber-200 text-sm text-[#4f2d20] transition hover:border-[#4f2d20]"
                 onClick={() => {
                   setOrderPlaced(false);
-                  clearCart();
+                  void clearCart();
                 }}
               >
                 Clear cart
